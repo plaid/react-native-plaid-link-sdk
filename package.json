@@ -47,7 +47,7 @@
     "publish:dry-run": "node scripts/npm-dry-run.js publish",
     "strip:linkkit-maccatalyst": "node scripts/strip-linkkit-maccatalyst.js",
     "prepare": "expo-module prepare",
-    "prepublishOnly": "expo-module prepublishOnly",
+    "prepublishOnly": "node scripts/check-installed-dependencies.js && expo-module prepublishOnly",
     "expo-module": "expo-module",
     "open:ios": "xed example/ios",
     "open:android": "open -a \"Android Studio\" example/android",

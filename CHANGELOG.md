@@ -1,5 +1,22 @@
 # RELEASES
 
+## LinkKit V13.6.0 — 2026-12-01
+
+### Changes
+
+- Updates the bundled iOS SDK to LinkKit 7.5.0:
+  - Improvements to the credentials entry experience.
+  - Accessibility updates.
+- No changes to the Android SDK or to the JavaScript API.
+
+### Android
+
+Android SDK [6.4.0](https://github.com/plaid/plaid-link-android/releases/tag/v6.4.0)
+
+### iOS
+
+iOS SDK [7.5.0](https://github.com/plaid/plaid-link-ios/releases/tag/7.5.0)
+
 ## LinkKit V13.5.0 — 2026-11-12
 
 ### Changes

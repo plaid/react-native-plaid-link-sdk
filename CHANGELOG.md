@@ -8,7 +8,7 @@ This SDK works with any supported version of React Native.
 
 ### Changes
 
-- Upgrade the bundled iOS SDK to LinkKit 6.5.9, which improves the
+- Upgrade the bundled iOS SDK to LinkKit 6.5.10, which improves the
   credentials entry experience.
 - Android SDK stays at version 5.5.6.
 - No changes to the JavaScript API.
@@ -19,7 +19,8 @@ Android SDK [5.5.6](https://github.com/plaid/plaid-link-android/releases/tag/v5.
 
 ### iOS
 
-iOS SDK [6.5.9](https://github.com/plaid/plaid-link-ios/releases/tag/6.5.9)
+iOS SDK [6.5.10](https://github.com/plaid/plaid-link-ios/releases/tag/6.5.10), which includes
+[6.5.9](https://github.com/plaid/plaid-link-ios/releases/tag/6.5.9)
 
 ## LinkKit V12.8.9 — 2026-11-10
 

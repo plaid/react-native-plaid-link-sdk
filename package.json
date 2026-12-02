@@ -31,6 +31,7 @@
     "check:typescript-api": "node scripts/check-typescript-api.js",
     "pack:dry-run": "node scripts/npm-dry-run.js pack",
     "publish:dry-run": "node scripts/npm-dry-run.js publish",
+    "prepublishOnly": "node scripts/check-installed-dependencies.js && rm -rf dist && npm run build",
     "lint": "eslint \"*.js\" \"scripts/**/*.js\" --fix",
     "prettier": "prettier \"./**/*.{js,jsx}\" --write",
     "test": "jest"

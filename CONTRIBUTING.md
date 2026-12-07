@@ -41,7 +41,10 @@ npm run publish:dry-run
 
 `Package.swift` lets Expo's Swift Package Manager preview build the SDK. It
 links the vendored `ios/Frameworks/LinkKit.xcframework` directly, so updating
-the bundled LinkKit needs no change to the manifest. The manifest test in
+the bundled LinkKit needs no change to the manifest. Its iOS floor is the
+`expo-modules-core` floor of the Expo SDKs that support SwiftPM builds (16.4 for
+Expo 58), not the podspec's, because SwiftPM refuses a package that declares a
+lower floor than the Expo headers package it depends on. The manifest test in
 `src/__tests__/swift-package-manifest.test.ts` keeps it in step with the
 podspec and, on macOS, evaluates it with `swift package dump-package`.
 

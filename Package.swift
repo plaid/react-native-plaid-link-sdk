@@ -18,10 +18,15 @@ import PackageDescription
 //
 // LinkKit is the same vendored `ios/Frameworks/LinkKit.xcframework` the podspec links, so
 // this manifest needs no version bump when the bundled LinkKit changes.
+//
+// The iOS floor is Expo SDK 58's, not the podspec's 15.1: the `ExpoModulesCoreHeaders`
+// package carries expo-modules-core's floor, and SwiftPM refuses a dependent that declares a
+// lower one. CocoaPods builds keep the podspec's floor. Raise this when the Expo SDKs that
+// support SwiftPM builds raise theirs.
 let package = Package(
   name: "react-native-plaid-link-sdk",
   platforms: [
-    .iOS("15.1")
+    .iOS("16.4")
   ],
   products: [
     .library(name: "ReactNativePlaidLinkSdk", targets: ["ReactNativePlaidLinkSdk"])

@@ -26,6 +26,30 @@ function podspecValue(attribute: string): string {
   return match[1];
 }
 
+function manifestIosFloor(): string {
+  const match = manifest.match(/\.iOS\("([^"]+)"\)/);
+
+  if (!match) {
+    throw new Error("Could not read the iOS platform floor from Package.swift");
+  }
+
+  return match[1];
+}
+
+function compareVersions(a: string, b: string): number {
+  const left = a.split(".").map(Number);
+  const right = b.split(".").map(Number);
+
+  for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
+    const difference = (left[i] ?? 0) - (right[i] ?? 0);
+    if (difference !== 0) {
+      return difference;
+    }
+  }
+
+  return 0;
+}
+
 function podspecIosFloor(): string {
   const match = podspec.match(/:ios\s*=>\s*['"]([^'"]+)['"]/);
 
@@ -54,8 +78,15 @@ describe("Package.swift", () => {
     );
   });
 
-  it("declares the same iOS floor as the podspec", () => {
-    expect(manifest).toContain(`.iOS("${podspecIosFloor()}")`);
+  // The manifest declares Expo SDK 58's floor rather than the podspec's: the
+  // ExpoModulesCoreHeaders package carries expo-modules-core's floor and SwiftPM
+  // refuses a dependent that declares a lower one. It must never drop below the
+  // podspec, which is what CocoaPods builds support.
+  it("declares an iOS floor no lower than the podspec's", () => {
+    expect(manifestIosFloor()).toMatch(/^\d+\.\d+$/);
+    expect(
+      compareVersions(manifestIosFloor(), podspecIosFloor())
+    ).toBeGreaterThanOrEqual(0);
   });
 
   it("compiles in the Swift language mode the podspec declares", () => {
@@ -185,11 +216,11 @@ const swiftAvailable =
       expect(Object.keys(dump.dependencies[0])).toEqual(["fileSystem"]);
     });
 
-    it("targets the podspec's iOS floor", () => {
+    it("targets the iOS floor the manifest declares", () => {
       expect(dump.platforms).toEqual([
         expect.objectContaining({
           platformName: "ios",
-          version: podspecIosFloor(),
+          version: manifestIosFloor(),
         }),
       ]);
     });

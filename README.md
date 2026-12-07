@@ -90,8 +90,9 @@ be installed.
 
 Swift Package Manager support is a preview in both React Native and Expo, and
 CocoaPods remains the default and supported path. The setting needs Expo CLI
-58.1.8 or newer (`npx expo --version`). Run `npx expo prebuild` again after
-installing or upgrading this package so the package graph is regenerated.
+58.1.8 or newer (`npx expo --version`), and the manifest targets iOS 16.4, the
+Expo SDK 58 floor. Run `npx expo prebuild` again after installing or upgrading
+this package so the package graph is regenerated.
 
 ### Bare React Native projects
 

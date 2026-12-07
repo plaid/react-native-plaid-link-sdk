@@ -251,6 +251,58 @@ function installDependencies(appDir, options) {
   );
 }
 
+// Expo's SwiftPM plugin generates the `ExpoModulesCoreHeaders` stand-in package
+// without a `platforms:` floor, so SwiftPM assumes iOS 12 while the React Native
+// header products it depends on need iOS 15. Xcode 27 accepts the mismatch; Xcode 26
+// fails with "requires minimum platform version 15.0 ... but this target supports
+// 12.0". Expo fixed the generator in expo/expo#54961 by declaring expo-modules-core's
+// floor. Until that ships in a release, apply the same one-line change to the
+// installed plugin. The patch is skipped once the template already declares a floor.
+function patchExpoStandInFloor(appDir) {
+  const directJs = path.join(appDir, "node_modules/expo/scripts/spm/direct.js");
+
+  if (!fs.existsSync(directJs)) {
+    log(
+      "note: expo/scripts/spm/direct.js not found; skipping the stand-in floor patch"
+    );
+    return;
+  }
+
+  const source = fs.readFileSync(directJs, "utf8");
+  const template =
+    'let package = Package(\n    name: "${name}",\n    products: [';
+
+  if (!source.includes(template)) {
+    log(
+      "Expo's stand-in manifests already declare an iOS floor; no patch needed"
+    );
+    return;
+  }
+
+  const corePodspec = path.join(
+    appDir,
+    "node_modules/expo-modules-core/ExpoModulesCore.podspec"
+  );
+  const coreFloor =
+    fs
+      .readFileSync(corePodspec, "utf8")
+      .match(/:ios\s*=>\s*['"]([^'"]+)['"]/)?.[1] ?? "15.1";
+  const [coreMajor, coreMinor = 0] = coreFloor.split(".").map(Number);
+  const floor =
+    coreMajor < 15 || (coreMajor === 15 && coreMinor < 1) ? "15.1" : coreFloor;
+
+  fs.writeFileSync(
+    directJs,
+    source.replace(
+      template,
+      `let package = Package(\n    name: "\${name}",\n    platforms: [.iOS("${floor}")],\n    products: [`
+    )
+  );
+  log(
+    `patched Expo's SwiftPM plugin to declare iOS ${floor} on its headers stand-ins (expo/expo#54961)`
+  );
+}
+
 function prebuild(appDir) {
   run("npx", ["expo", "prebuild", "--platform", "ios", "--clean"], {
     cwd: appDir,
@@ -492,6 +544,7 @@ function main() {
   }
 
   if (!options.skipPrebuild) {
+    patchExpoStandInFloor(options.appDir);
     prebuild(options.appDir);
   }
 

@@ -37,6 +37,24 @@ npm run pack:dry-run
 npm run publish:dry-run
 ```
 
+### Swift Package Manager
+
+`Package.swift` lets Expo's Swift Package Manager preview build the SDK. It
+links the vendored `ios/Frameworks/LinkKit.xcframework` directly, so updating
+the bundled LinkKit needs no change to the manifest. The manifest test in
+`src/__tests__/swift-package-manifest.test.ts` keeps it in step with the
+podspec and, on macOS, evaluates it with `swift package dump-package`.
+
+To build a real Expo 58 app through Swift Package Manager against a packed
+tarball (macOS and Xcode required, around 20 minutes on first run):
+
+```sh
+npm run build
+node scripts/verify-swiftpm-ios-app.js "$(node scripts/pack-compat-tarball.js /tmp)"
+```
+
+The `expo-58-ios-swiftpm` job runs the same script on pull requests.
+
 ## Pull requests
 
 - Keep public v13 APIs stable unless the change is explicitly approved as

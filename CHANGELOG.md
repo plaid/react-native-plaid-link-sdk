@@ -1,5 +1,18 @@
 # RELEASES
 
+## Unreleased
+
+### Changes
+
+- Ships a `Package.swift` so Expo SDK 58 apps that opt into Swift Package
+  Manager with `experiments.swiftPackageManager` can build and link the SDK.
+  The manifest links the vendored `LinkKit.xcframework` that CocoaPods builds
+  already use, so CocoaPods integrations are unchanged
+  ([#1037](https://github.com/plaid/react-native-plaid-link-sdk/issues/1037)).
+- Adds a manifest test, a packaging check, and an advisory CI job that builds an
+  Expo 58 app through Swift Package Manager and verifies LinkKit is linked and
+  embedded.
+
 ## LinkKit V13.6.0 — 2026-12-01
 
 ### Changes

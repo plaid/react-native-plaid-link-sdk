@@ -204,6 +204,7 @@ for (const requiredFile of [
   "build/index.d.ts",
   "ios/ReactNativePlaidLinkSdk.podspec",
   "ios/src/ReactNativePlaidLinkSdkModule.swift",
+  "Package.swift",
   "ios/Frameworks/LinkKit.xcframework/Info.plist",
   "ios/Frameworks/LinkKit.xcframework/ios-arm64/LinkKit.framework/LinkKit",
   "ios/Frameworks/LinkKit.xcframework/ios-arm64_x86_64-simulator/LinkKit.framework/LinkKit",
@@ -215,6 +216,7 @@ for (const requiredFile of [
 }
 
 for (const forbiddenPrefix of [
+  ".build/",
   ".github/",
   "__MACOSX/",
   "android/src/androidTest/",

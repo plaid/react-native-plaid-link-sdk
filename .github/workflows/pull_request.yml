@@ -247,6 +247,74 @@ jobs:
         env:
           NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
 
+  expo-58-ios-swiftpm:
+    # Preview: Swift Package Manager builds are experimental in React Native 0.88
+    # and Expo 58. The job is advisory until it has been green for a few releases.
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install Node modules
+        run: npm ci
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
+      - name: Build package
+        run: npm run build
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
+      - name: Pack local SDK
+        run: |
+          PACKAGE_TARBALL="$(node scripts/pack-compat-tarball.js "$RUNNER_TEMP")"
+          echo "PACKAGE_TARBALL=$PACKAGE_TARBALL" >> "$GITHUB_ENV"
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
+      - name: Create Expo SDK 58 app with packed SDK
+        run: |
+          node scripts/verify-swiftpm-ios-app.js "$PACKAGE_TARBALL" \
+            --app-dir "$RUNNER_TEMP/expo-58-swiftpm-app" \
+            --install-only
+          echo "RN_VERSION=$(node -p "require('$RUNNER_TEMP/expo-58-swiftpm-app/node_modules/react-native/package.json').version")" >> "$GITHUB_ENV"
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
+      - name: Cache React Native SwiftPM artifacts
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/ReactNative/spm-artifacts/${{ env.RN_VERSION }}
+          key: ${{ runner.os }}-react-native-spm-artifacts-${{ env.RN_VERSION }}
+
+      - name: Prebuild with Swift Package Manager and build for Simulator
+        run: |
+          node scripts/verify-swiftpm-ios-app.js \
+            --app-dir "$RUNNER_TEMP/expo-58-swiftpm-app" \
+            --skip-install \
+            --derived-data "$RUNNER_TEMP/DerivedData"
+        env:
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
+      - name: Upload SwiftPM build logs
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: expo-58-swiftpm-logs
+          path: |
+            ${{ runner.temp }}/expo-58-swiftpm-app/prebuild.log
+            ${{ runner.temp }}/expo-58-swiftpm-app/xcodebuild-*.log
+          retention-days: 7
+
   build-ios-example:
     runs-on: macos-latest
 

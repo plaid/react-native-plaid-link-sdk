@@ -25,6 +25,7 @@
     "ios/ReactNativePlaidLinkSdk.podspec",
     "ios/src/",
     "LICENSE",
+    "Package.swift",
     "README.md",
     "src/index.ts",
     "src/PlaidEmbeddedSearchView.tsx",

@@ -165,6 +165,12 @@ jobs:
       - name: Validate LinkKit XCFramework slices and signatures
         run: npm run check:linkkit
 
+      # The Jest manifest tests only evaluate Package.swift where Swift is installed,
+      # and `npm test` runs on Linux. Evaluate it here so a manifest that fails
+      # SwiftPM still blocks the PR without waiting on the advisory SwiftPM app build.
+      - name: Evaluate Package.swift with SwiftPM
+        run: xcrun swift package --scratch-path "$RUNNER_TEMP/spm-scratch" dump-package > /dev/null
+
   expo-56-ios-prebuild:
     runs-on: macos-latest
 

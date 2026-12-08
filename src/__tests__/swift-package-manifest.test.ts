@@ -114,7 +114,9 @@ describe("Package.swift", () => {
     expect(manifest).not.toMatch(/\bsources:/);
 
     const sourceDir = path.join(root, sourcesPath);
-    const entries = fs.readdirSync(sourceDir, { withFileTypes: true });
+    const entries = fs
+      .readdirSync(sourceDir, { withFileTypes: true })
+      .filter((entry) => !entry.name.startsWith("."));
 
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) {

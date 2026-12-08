@@ -111,6 +111,16 @@ function parseArgs(argv) {
     fail("the first argument must be the packed SDK tarball");
   }
 
+  if (options.configurations.length === 0) {
+    fail("--configurations must name at least one Xcode configuration");
+  }
+
+  if ((options.skipInstall || options.skipPrebuild) && !options.appDir) {
+    fail(
+      "--skip-install and --skip-prebuild reuse an existing app; pass --app-dir"
+    );
+  }
+
   if (!options.appDir) {
     options.appDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "plaid-swiftpm-app-")

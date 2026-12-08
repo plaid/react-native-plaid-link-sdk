@@ -1,6 +1,6 @@
 # RELEASES
 
-## Unreleased
+## LinkKit V13.7.0 — 2026-12-08
 
 ### Changes
 
@@ -9,9 +9,22 @@
   The manifest links the vendored `LinkKit.xcframework` that CocoaPods builds
   already use, so CocoaPods integrations are unchanged
   ([#1037](https://github.com/plaid/react-native-plaid-link-sdk/issues/1037)).
+  The manifest declares iOS 16.4, Expo SDK 58's floor; the CocoaPods path still
+  supports iOS 15.1. On Xcode 26, Swift Package Manager builds also need the
+  Expo plugin fix from [expo/expo#54961](https://github.com/expo/expo/pull/54961)
+  once it is released.
 - Adds a manifest test, a packaging check, and an advisory CI job that builds an
   Expo 58 app through Swift Package Manager and verifies LinkKit is linked and
   embedded.
+- No changes to the bundled native SDKs or to the JavaScript API.
+
+### Android
+
+Android SDK [6.4.0](https://github.com/plaid/plaid-link-android/releases/tag/v6.4.0)
+
+### iOS
+
+iOS SDK [7.5.0](https://github.com/plaid/plaid-link-ios/releases/tag/7.5.0)
 
 ## LinkKit V13.6.0 — 2026-12-01
 

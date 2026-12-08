@@ -26,7 +26,8 @@ native module.
 
 - iOS 15.1 or newer
 - Xcode 16.1 or newer
-- CocoaPods for installing native dependencies
+- CocoaPods for installing native dependencies, or Expo's Swift Package Manager
+  preview (see [Swift Package Manager (preview)](#swift-package-manager-preview))
 
 ### Android
 
@@ -68,6 +69,30 @@ npm install react-native-plaid-link-sdk
 
 If you are adding the SDK to an existing Expo app, rebuild the native app after
 installation so the Plaid native module is included.
+
+### Swift Package Manager (preview)
+
+Expo SDK 58 can set up the iOS project with Swift Package Manager instead of
+CocoaPods when `experiments.swiftPackageManager` is enabled in the app config.
+The package ships a `Package.swift` for that pipeline. It links the same
+`LinkKit.xcframework` the CocoaPods integration uses, so nothing else needs to
+be installed.
+
+```json
+{
+  "expo": {
+    "experiments": {
+      "swiftPackageManager": true
+    }
+  }
+}
+```
+
+Swift Package Manager support is a preview in both React Native and Expo, and
+CocoaPods remains the default and supported path. The setting needs Expo CLI
+58.1.8 or newer (`npx expo --version`), and the manifest targets iOS 16.4, the
+Expo SDK 58 floor. Run `npx expo prebuild` again after installing or upgrading
+this package so the package graph is regenerated.
 
 ### Bare React Native projects
 
@@ -319,6 +344,10 @@ build, another custom native runtime, or a bare React Native app.
 
 Run `npx pod-install` after installing or upgrading the package. v13 ships the
 required `LinkKit.xcframework` in the npm package.
+
+If the app uses Expo's Swift Package Manager preview, run `npx expo prebuild`
+again after installing or upgrading the package so the package graph is
+regenerated, and make sure the app is on Expo CLI 58.1.8 or newer.
 
 ### Android OAuth redirects fail
 

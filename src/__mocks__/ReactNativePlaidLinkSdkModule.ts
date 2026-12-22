@@ -2,6 +2,7 @@ const mockListeners: Record<string, Function[]> = {
   "PlaidLink.onSuccess": [],
   "PlaidLink.onExit": [],
   "PlaidLink.onEvent": [],
+  "PlaidLink.onPendingResult": [],
 };
 
 const mockNativeModule = {
@@ -36,6 +37,8 @@ const mockNativeModule = {
 
   getFinanceKitStatus: jest.fn(() => Promise.resolve("notDetermined")),
 
+  consumePendingLinkResult: jest.fn(() => Promise.resolve(null)),
+
   addListener: jest
     .fn()
     .mockImplementation((eventName: string, callback: Function) => {
@@ -61,6 +64,7 @@ const mockNativeModule = {
     mockListeners["PlaidLink.onSuccess"] = [];
     mockListeners["PlaidLink.onExit"] = [];
     mockListeners["PlaidLink.onEvent"] = [];
+    mockListeners["PlaidLink.onPendingResult"] = [];
   },
 
   __getListenerCount: (eventName: string) => {

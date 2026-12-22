@@ -30,7 +30,7 @@ class ReactNativePlaidLinkSdkModule : Module() {
 
     Constant("sdkVersion") { RNPlaidLinkSdkVersion.SDK_VERSION }
 
-    Events("PlaidLink.onSuccess", "PlaidLink.onExit", "PlaidLink.onEvent")
+    Events("PlaidLink.onSuccess", "PlaidLink.onExit", "PlaidLink.onEvent", "PlaidLink.onPendingResult")
 
     View(ReactNativePlaidLinkSdkView::class) {
       Events("onSuccess", "onExit", "onEvent", "onLoad")
@@ -135,6 +135,10 @@ class ReactNativePlaidLinkSdkModule : Module() {
       promise.resolve(null)
     }
 
+    AsyncFunction("consumePendingLinkResult") { promise: Promise ->
+      promise.resolve(PlaidPendingLinkResult.consume())
+    }
+
     AsyncFunction("syncFinanceKit") { _: String, _: Boolean, _: Int, promise: Promise ->
       promise.reject("UNSUPPORTED_ANDROID", "FinanceKit is only available on iOS", null)
     }
@@ -158,15 +162,29 @@ class ReactNativePlaidLinkSdkModule : Module() {
   }
 
   private fun handleActivityResult(resultCode: Int, data: Intent?) {
+    // A process restarted while Link was open has no session and no embedded
+    // view, so nothing in JavaScript is listening for this result yet.
+    val hasNoListener = activeSession == null && !PlaidEmbeddedResultDispatcher.hasHandlers
+
     when (val result = Plaid.parseResult(Plaid.LINK_REQUEST_CODE, resultCode, data)) {
       is LinkSuccess -> {
+        val payload = result.toWritableMap()
+        if (hasNoListener) {
+          PlaidPendingLinkResult.storeSuccess(payload)
+          sendEvent("PlaidLink.onPendingResult", emptyMap<String, Any>())
+        }
         PlaidEmbeddedResultDispatcher.dispatch(result)
-        sendEvent("PlaidLink.onSuccess", result.toWritableMap())
+        sendEvent("PlaidLink.onSuccess", payload)
         clearActiveSession()
       }
       is LinkExit -> {
+        val payload = result.toWritableMap()
+        if (hasNoListener) {
+          PlaidPendingLinkResult.storeExit(payload)
+          sendEvent("PlaidLink.onPendingResult", emptyMap<String, Any>())
+        }
         PlaidEmbeddedResultDispatcher.dispatch(result)
-        sendEvent("PlaidLink.onExit", result.toWritableMap())
+        sendEvent("PlaidLink.onExit", payload)
         clearActiveSession()
       }
       null -> Unit

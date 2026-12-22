@@ -333,6 +333,47 @@ switch (status) {
 entitlement as `syncFinanceKit`. It rejects with `UNSUPPORTED_IOS_VERSION` on
 earlier iOS versions and throws on Android.
 
+## Recovering a result after Android restarts your app
+
+Android can kill your app while Link is open, most often while the user is
+signing in at their bank in a browser. Link still finishes and returns its
+result, but it returns to a new process whose JavaScript has not created a
+session, so `onSuccess` and `onExit` never run.
+
+Register a pending-result listener once when your app starts, outside the
+screen that opens Link. It is called with any result that finished while nothing
+was listening: immediately if one is already waiting, otherwise when it arrives.
+
+```ts
+import { addPendingLinkResultListener } from "react-native-plaid-link-sdk";
+
+const subscription = addPendingLinkResultListener((result) => {
+  if (result.type === "success") {
+    // Send result.success.publicToken to your server.
+  } else {
+    // result.exit holds the same data onExit would have received.
+  }
+});
+
+// Call subscription.remove() if the component that registered it unmounts.
+```
+
+`getPendingLinkResult()` resolves the same result, or `null`, for a one-off
+check. The result can arrive after your app has started, so prefer the listener.
+
+- Each result is delivered once and is held in memory only.
+- Sessions that complete normally are unaffected and still call `onSuccess` or
+  `onExit`.
+- `onEvent` events from the interrupted session are not replayed.
+- Android only. On iOS the listener is never called and `getPendingLinkResult`
+  resolves `null`.
+
+React Native can still drop a result that arrives before it has finished
+starting ([facebook/react-native#52114](https://github.com/facebook/react-native/issues/52114)),
+and this SDK never sees that result. If you need to cover that case, your server
+can read the finished session, including its public token, from
+[`/link/token/get`](https://plaid.com/docs/api/link/#linktokenget).
+
 ## Troubleshooting
 
 ### Expo Go cannot load the native module

@@ -72,11 +72,14 @@ try {
     `import {
   FinanceKitStatus,
   FinanceKitSyncBehavior,
+  PendingLinkResult,
   PlaidEmbeddedSearchView,
+  addPendingLinkResultListener,
   createPlaidHeadlessSession,
   createPlaidLayerSession,
   createPlaidLinkSession,
   getFinanceKitStatus,
+  getPendingLinkResult,
   sdkVersion,
   syncFinanceKit,
 } from "react-native-plaid-link-sdk";
@@ -114,6 +117,17 @@ async function exerciseSupportedApi(token: string) {
 
   const status: FinanceKitStatus = await getFinanceKitStatus();
   const authorized = status === FinanceKitStatus.AUTHORIZED;
+
+  const pending: PendingLinkResult | null = await getPendingLinkResult();
+  const subscription = addPendingLinkResultListener((result) => {
+    if (result.type === "success") {
+      void result.success.publicToken;
+    } else {
+      void result.exit.metadata;
+    }
+  });
+  subscription.remove();
+  void pending;
 
   return { PlaidEmbeddedSearchView, authorized, sdkVersion };
 }

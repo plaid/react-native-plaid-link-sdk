@@ -4,6 +4,7 @@ import {
   ReactNativePlaidLinkSdkModuleEvents,
   FinanceKitStatus,
   FinanceKitSyncBehavior,
+  PendingLinkResult,
 } from "./ReactNativePlaidLinkSdk.types";
 
 declare class ReactNativePlaidLinkSdkModule extends NativeModule<ReactNativePlaidLinkSdkModuleEvents> {
@@ -26,6 +27,7 @@ declare class ReactNativePlaidLinkSdkModule extends NativeModule<ReactNativePlai
     syncBehavior: FinanceKitSyncBehavior,
   ): Promise<void>;
   getFinanceKitStatus(): Promise<FinanceKitStatus>;
+  consumePendingLinkResult(): Promise<PendingLinkResult | null | undefined>;
 }
 
 // This call loads the native module object from the JSI.

@@ -14,6 +14,9 @@ import {
   SubmissionData,
   FinanceKitStatus,
   FinanceKitSyncBehavior,
+  PendingLinkResult,
+  PendingLinkResultListener,
+  PendingLinkResultSubscription,
 } from "./ReactNativePlaidLinkSdk.types";
 import NativePlaidModule from "./ReactNativePlaidLinkSdkModule";
 
@@ -369,6 +372,90 @@ export async function getFinanceKitStatus(): Promise<FinanceKitStatus> {
   }
 
   return NativePlaidModule.getFinanceKitStatus();
+}
+
+const pendingLinkResultListeners = new Set<PendingLinkResultListener>();
+let pendingLinkResultSub: Subscription | null = null;
+let undeliveredPendingLinkResult: PendingLinkResult | null = null;
+
+async function takePendingLinkResult(): Promise<PendingLinkResult | null> {
+  if (undeliveredPendingLinkResult) {
+    const result = undeliveredPendingLinkResult;
+    undeliveredPendingLinkResult = null;
+    return result;
+  }
+
+  return (await NativePlaidModule.consumePendingLinkResult()) ?? null;
+}
+
+async function deliverPendingLinkResult() {
+  const result = await takePendingLinkResult();
+  if (!result) {
+    return;
+  }
+
+  // Every listener can be removed while the native read is in flight (React
+  // StrictMode re-runs effects this way). Keep the result for the next reader
+  // instead of dropping it.
+  if (pendingLinkResultListeners.size === 0) {
+    undeliveredPendingLinkResult = result;
+    return;
+  }
+
+  pendingLinkResultListeners.forEach((listener) => listener(result));
+}
+
+/**
+ * Returns a Link result that finished while nothing in JavaScript was listening
+ * for it, or `null` if there is none. Each result is returned once.
+ *
+ * Android only; always resolves `null` on other platforms. Android can kill the
+ * app while Link is open, for example during an OAuth bank login. Link then
+ * completes in a new process whose JavaScript has not created a session, so
+ * `onSuccess` and `onExit` never run.
+ *
+ * The result may arrive after your app has started. Prefer
+ * `addPendingLinkResultListener`, which also covers that case.
+ */
+export async function getPendingLinkResult(): Promise<PendingLinkResult | null> {
+  if (Platform.OS !== "android") {
+    return null;
+  }
+
+  return takePendingLinkResult();
+}
+
+/**
+ * Calls `listener` with a Link result that finished while nothing in JavaScript
+ * was listening for it: immediately if one is already waiting, otherwise when
+ * it arrives. Each result is delivered once.
+ *
+ * Register this once when your app starts, outside the screen that opens Link.
+ * Android only; a no-op on other platforms.
+ */
+export function addPendingLinkResultListener(
+  listener: PendingLinkResultListener,
+): PendingLinkResultSubscription {
+  if (Platform.OS !== "android") {
+    return { remove: () => {} };
+  }
+
+  pendingLinkResultListeners.add(listener);
+  pendingLinkResultSub ??= NativePlaidModule.addListener(
+    "PlaidLink.onPendingResult",
+    deliverPendingLinkResult,
+  );
+  deliverPendingLinkResult();
+
+  return {
+    remove: () => {
+      pendingLinkResultListeners.delete(listener);
+      if (pendingLinkResultListeners.size === 0) {
+        pendingLinkResultSub?.remove();
+        pendingLinkResultSub = null;
+      }
+    },
+  };
 }
 
 export {

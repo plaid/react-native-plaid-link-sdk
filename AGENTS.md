@@ -57,7 +57,7 @@ to the create call**, and **every create function is `async`**.
 
 Functions — `createPlaidLinkSession`, `createPlaidIdentityVerificationSession`,
 `createPlaidLayerSession`, `createPlaidHeadlessSession`, `syncFinanceKit`,
-`getFinanceKitStatus`.
+`getFinanceKitStatus`, `addPendingLinkResultListener`, `getPendingLinkResult`.
 
 Constant — `sdkVersion`.
 
@@ -66,7 +66,8 @@ Component — `PlaidEmbeddedSearchView` (with `PlaidEmbeddedSearchViewProps`).
 Types and enums — `LinkSuccess`, `LinkExit`, `LinkEvent`, `LinkEventName`,
 `LinkError`, `LinkTokenConfiguration`, `PlaidLinkSession`, `PlaidLayerSession`,
 `PlaidHeadlessSession`, `SubmissionData`, `FinanceKitSyncBehavior`,
-`FinanceKitStatus`, and the other types in `ReactNativePlaidLinkSdk.types`.
+`FinanceKitStatus`, `PendingLinkResult`, and the other types in
+`ReactNativePlaidLinkSdk.types`.
 
 Default export — deprecated native module instance. Do not use it; use the named
 exports, including `sdkVersion`. It will be removed in the next major version.
@@ -212,6 +213,29 @@ if (status === FinanceKitStatus.AUTHORIZED) {
   // Sync will not prompt the user.
 }
 ```
+
+## Recovering a result after an Android restart
+
+Android can kill the app while Link is open, typically during an OAuth bank
+login. Link then finishes in a new process and `onSuccess`/`onExit` never run.
+Register this once at app startup, outside the screen that opens Link:
+
+```ts
+import { addPendingLinkResultListener } from "react-native-plaid-link-sdk";
+
+const subscription = addPendingLinkResultListener((result) => {
+  if (result.type === "success") {
+    console.log("Recovered success", result.success);
+  } else {
+    console.log("Recovered exit", result.exit);
+  }
+});
+```
+
+`getPendingLinkResult()` resolves the same `PendingLinkResult` or `null` for a
+one-off check. Each result is delivered once. Android only: on iOS the listener
+is never called and `getPendingLinkResult()` resolves `null`. Do not use these
+in place of `onSuccess`/`onExit`; normal sessions still use the callbacks.
 
 ## Setup that breaks the build if missed
 

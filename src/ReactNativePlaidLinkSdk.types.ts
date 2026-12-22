@@ -775,7 +775,25 @@ export type ReactNativePlaidLinkSdkModuleEvents = {
   "PlaidLink.onSuccess": (success: LinkSuccess) => void;
   "PlaidLink.onExit": (exit: LinkExit) => void;
   "PlaidLink.onEvent": (event: LinkEvent) => void;
+  "PlaidLink.onPendingResult": () => void;
 };
+
+/**
+ * A Link result that finished while nothing in JavaScript was listening for it.
+ *
+ * Android only. This happens when the system kills the app while Link is open,
+ * for example during an OAuth bank login: Link completes in a new process whose
+ * JavaScript has not created a session yet.
+ */
+export type PendingLinkResult =
+  | { type: "success"; success: LinkSuccess }
+  | { type: "exit"; exit: LinkExit };
+
+export type PendingLinkResultListener = (result: PendingLinkResult) => void;
+
+export interface PendingLinkResultSubscription {
+  remove: () => void;
+}
 
 export type LinkSuccessListener = (LinkSuccess: LinkSuccess) => void;
 export type LinkExitListener = (LinkExit: LinkExit) => void;

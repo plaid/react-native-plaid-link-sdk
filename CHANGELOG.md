@@ -1,5 +1,18 @@
 # RELEASES
 
+## Unreleased
+
+### Changes
+
+- Adds `addPendingLinkResultListener` and `getPendingLinkResult` so an Android
+  app can recover a Link result that finished after the system killed and
+  restarted the app, for example during an OAuth bank login. The result
+  previously reached the native module with no JavaScript listener and was
+  dropped ([#1046](https://github.com/plaid/react-native-plaid-link-sdk/issues/1046)).
+  Sessions that complete normally are unchanged. Both functions are no-ops on
+  iOS.
+- No changes to the bundled native SDKs.
+
 ## LinkKit V13.7.0 — 2026-12-08
 
 ### Changes
